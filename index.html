@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopee AI Pro Analyzer | Jhennifer Bicalho</title>
+    <meta name="description" content="Analisador inteligente de Shopee Ads com diagnósticos avançados, criado por Jhennifer Bicalho.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #EE4D2D;
+            --primary-dark: #D03E1F;
+            --primary-light: #FFF0EB;
+            --success: #10b981;
+            --success-bg: #ecfdf5;
+            --warning: #f59e0b;
+            --warning-bg: #fffbeb;
+            --danger: #ef4444;
+            --danger-bg: #fef2f2;
+            --info: #3b82f6;
+            --info-bg: #eff6ff;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.05), 0 4px 6px -2px rgba(0,0,0,0.025);
+            --shadow-glow: 0 0 20px rgba(238, 77, 45, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-body); color: var(--text-main); line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
+        
+        /* HEADER & BRANDING */
+        .header { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 16px 0; position: sticky; top: 0; z-index: 50; box-shadow: var(--shadow-sm); }
+        .header-content { max-width: 1400px; margin: 0 auto; padding: 0 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+        .brand { display: flex; align-items: center; gap: 14px; }
+        .brand-icon { width: 44px; height: 44px; background: linear-gradient(135deg, var(--primary), #ff7849); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 900; font-size: 20px; box-shadow: var(--shadow-glow); }
+        .brand-text h1 { font-size: 20px; font-weight: 800; color: var(--text-main); letter-spacing: -0.5px; }
+        .brand-text p { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+        .creator-badge { display: flex; align-items: center; gap: 8px; background: var(--primary-light); padding: 8px 16px; border-radius: 100px; border: 1px solid rgba(238, 77, 45, 0.2); }
+        .creator-badge span { font-size: 13px; font-weight: 600; color: var(--primary-dark); }
+        .creator-badge a { color: var(--primary); text-decoration: none; font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 4px; transition: 0.2s; }
+        .creator-badge a:hover { text-decoration: underline; }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 32px 24px; flex: 1; width: 100%; }
+
+        /* UPLOAD SECTION */
+        .upload-section { display: flex; justify-content: center; align-items: center; min-height: 60vh; }
+        .upload-card { background: var(--bg-card); border-radius: 24px; padding: 64px 48px; text-align: center; box-shadow: var(--shadow-lg); max-width: 650px; width: 100%; border: 2px dashed var(--border); transition: all 0.3s ease; }
+        .upload-card:hover { border-color: var(--primary); transform: translateY(-4px); box-shadow: var(--shadow-glow); }
+        .upload-icon { width: 80px; height: 80px; background: var(--primary-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; color: var(--primary); }
+        .upload-card h2 { font-size: 28px; font-weight: 800; margin-bottom: 12px; color: var(--text-main); }
+        .upload-card p { color: var(--text-muted); margin-bottom: 32px; font-size: 15px; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), #ff7849); color: white; padding: 16px 32px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 10px; transition: all 0.3s; box-shadow: 0 4px 12px rgba(238, 77, 45, 0.3); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(238, 77, 45, 0.4); }
+        .file-name { display: block; margin-top: 20px; font-size: 14px; color: var(--success); font-weight: 600; }
+
+        /* DASHBOARD */
+        .dashboard-section { animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* KPI CARDS */
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 28px; }
+        .kpi-card { background: var(--bg-card); border-radius: 16px; padding: 24px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); transition: 0.3s; position: relative; overflow: hidden; }
+        .kpi-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--primary); }
+        .kpi-card::after { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--primary); opacity: 0; transition: 0.3s; }
+        .kpi-card:hover::after { opacity: 1; }
+        .kpi-label { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .kpi-value { font-size: 28px; font-weight: 800; color: var(--text-main); letter-spacing: -1px; }
+        .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
+
+        /* GURU MODE */
+        .guru-card { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 20px; padding: 32px; margin-bottom: 28px; color: white; position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        .guru-card::before { content: '👑'; position: absolute; top: -20px; right: -10px; font-size: 140px; opacity: 0.03; transform: rotate(15deg); }
+        .guru-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .guru-title { font-size: 20px; font-weight: 800; background: linear-gradient(90deg, #fb923c, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .guru-content { font-size: 15px; line-height: 1.7; color: #cbd5e1; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+        .guru-insight { background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border-left: 3px solid var(--primary); }
+        .guru-insight h4 { color: white; font-size: 14px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .guru-insight p { font-size: 13px; color: #94a3b8; line-height: 1.6; }
+        .guru-insight strong { color: #fbbf24; }
+
+        /* FILTERS & TABS */
+        .controls-bar { background: var(--bg-card); border-radius: 16px; padding: 20px; margin-bottom: 24px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+        .input-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 200px; }
+        .input-group label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .input-group input, .input-group select { padding: 12px 16px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; background: var(--bg-body); color: var(--text-main); transition: 0.2s; font-weight: 500; }
+        .input-group input:focus, .input-group select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+
+        .tabs { display: flex; gap: 8px; margin-bottom: 24px; overflow-x: auto; padding-bottom: 4px; }
+        .tab-btn { padding: 12px 24px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 100px; font-size: 13px; font-weight: 700; color: var(--text-muted); cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+        .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 12px rgba(238, 77, 45, 0.3); }
+        .tab-count { background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 100px; font-size: 11px; }
+        .tab-btn:not(.active) .tab-count { background: var(--border); color: var(--text-muted); }
+
+        /* AD CARDS */
+        .ads-list { display: flex; flex-direction: column; gap: 16px; }
+        .ad-card { background: var(--bg-card); border-radius: 16px; padding: 24px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); transition: 0.3s; position: relative; }
+        .ad-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+        .ad-card.excellent { border-left: 4px solid var(--success); }
+        .ad-card.good { border-left: 4px solid var(--info); }
+        .ad-card.attention { border-left: 4px solid var(--warning); }
+        .ad-card.critical { border-left: 4px solid var(--danger); }
+
+        .ad-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+        .ad-title { font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 6px; line-height: 1.4; max-width: 70%; }
+        .ad-meta { display: flex; gap: 12px; flex-wrap: wrap; }
+        .badge { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+        .badge-status { background: var(--success-bg); color: var(--success); }
+        .badge-id { background: var(--bg-body); color: var(--text-muted); border: 1px solid var(--border); }
+        .perf-badge { padding: 6px 14px; border-radius: 100px; font-size: 12px; font-weight: 800; color: white; }
+        .perf-badge.excellent { background: var(--success); }
+        .perf-badge.good { background: var(--info); }
+        .perf-badge.attention { background: var(--warning); }
+        .perf-badge.critical { background: var(--danger); }
+
+        .ad-body { display: grid; grid-template-columns: 1.5fr 1fr; gap: 32px; }
+        
+        /* Metrics Grid */
+        .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+        .metric-box { background: var(--bg-body); padding: 14px; border-radius: 10px; border: 1px solid var(--border); text-align: center; }
+        .metric-label { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+        .metric-val { font-size: 16px; font-weight: 800; color: var(--text-main); }
+        .metric-val.pos { color: var(--success); }
+        .metric-val.neg { color: var(--danger); }
+        .metric-val.warn { color: var(--warning); }
+
+        /* Funnel Insight */
+        .funnel-insight { background: linear-gradient(135deg, var(--info-bg), #ffffff); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 12px; padding: 16px; display: flex; gap: 12px; align-items: flex-start; }
+        .funnel-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+        .funnel-text h4 { font-size: 13px; font-weight: 700; color: var(--info); margin-bottom: 4px; }
+        .funnel-text p { font-size: 12px; color: var(--text-main); line-height: 1.5; font-weight: 500; }
+
+        /* Recommendations */
+        .rec-box { background: var(--bg-body); border-radius: 12px; padding: 20px; border: 1px solid var(--border); }
+        .rec-title { font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+        .rec-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .rec-item { font-size: 13px; color: var(--text-main); display: flex; gap: 8px; line-height: 1.5; }
+        .rec-item::before { content: '▹'; color: var(--primary); font-weight: 900; font-size: 16px; line-height: 1; flex-shrink: 0; }
+        .rec-item strong { color: var(--text-main); font-weight: 700; }
+
+        /* FOOTER */
+        .footer { background: var(--bg-card); border-top: 1px solid var(--border); padding: 32px 0; margin-top: auto; text-align: center; }
+        .footer-content { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+        .footer-brand { font-size: 18px; font-weight: 800; color: var(--text-main); margin-bottom: 8px; }
+        .footer-brand span { color: var(--primary); }
+        .footer-link { color: var(--text-muted); text-decoration: none; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; }
+        .footer-link:hover { color: var(--primary); }
+        .footer-copy { font-size: 12px; color: var(--text-muted); margin-top: 16px; opacity: 0.7; }
+
+        @media (max-width: 1024px) {
+            .ad-body { grid-template-columns: 1fr; }
+            .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+            .guru-content { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 640px) {
+            .header-content { flex-direction: column; align-items: flex-start; }
+            .creator-badge { width: 100%; justify-content: center; }
+            .metrics-grid { grid-template-columns: 1fr 1fr; }
+            .ad-title { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="brand">
+                <div class="brand-icon">JB</div>
+                <div class="brand-text">
+                    <h1>Shopee AI Pro Analyzer</h1>
+                    <p>Diagnóstico Avançado & Inteligência de Dados</p>
+                </div>
+            </div>
+            <div class="creator-badge">
+                <span>Desenvolvido por</span>
+                <a href="https://instagram.com/jhennifer.bicalho" target="_blank">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    @jhennifer.bicalho
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- UPLOAD -->
+        <section class="upload-section" id="uploadSection">
+            <div class="upload-card">
+                <div class="upload-icon">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                </div>
+                <h2>Importe seu Relatório de Anúncios</h2>
+                <p>Arraste o arquivo CSV exportado da Shopee ou clique para selecionar. <br>Todos os dados são processados localmente no seu navegador com total privacidade.</p>
+                <label for="fileInput" class="btn-primary">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    Selecionar Arquivo CSV
+                </label>
+                <input type="file" id="fileInput" accept=".csv,.txt" style="display: none;">
+                <span class="file-name" id="fileName"></span>
+            </div>
+        </section>
+
+        <!-- DASHBOARD -->
+        <section class="dashboard-section" id="dashboardSection" style="display: none;">
+            
+            <!-- KPIs -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label">📊 GMV Total (Receita)</div>
+                    <div class="kpi-value" id="kpiGmv">R$ 0</div>
+                    <div class="kpi-sub" id="kpiGmvSub">Receita bruta gerada</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">💸 Despesas em Ads</div>
+                    <div class="kpi-value" id="kpiSpend">R$ 0</div>
+                    <div class="kpi-sub" id="kpiWasted">R$ 0 desperdiçados</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">🎯 ROAS Médio da Conta</div>
+                    <div class="kpi-value" id="kpiRoas">0.0x</div>
+                    <div class="kpi-sub">Retorno sobre investimento</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">🖱️ Total de Cliques</div>
+                    <div class="kpi-value" id="kpiClicks">0</div>
+                    <div class="kpi-sub" id="kpiCpc">CPC Médio: R$ 0,00</div>
+                </div>
+            </div>
+
+            <!-- MODO GURU -->
+            <div class="guru-card">
+                <div class="guru-header">
+                    <span style="font-size: 28px;">👑</span>
+                    <div class="guru-title">Diagnóstico Executivo (Modo Guru)</div>
+                </div>
+                <div class="guru-content" id="guruContent">
+                    <!-- Preenchido via JS -->
+                </div>
+            </div>
+
+            <!-- CONTROLS -->
+            <div class="controls-bar">
+                <div class="input-group" style="flex: 2;">
+                    <label>🔍 Buscar Anúncio</label>
+                    <input type="text" id="searchInput" placeholder="Digite o nome do produto ou ID...">
+                </div>
+                <div class="input-group">
+                    <label>🔄 Ordenar Por</label>
+                    <select id="sortBy">
+                        <option value="roas">ROAS (Maior)</option>
+                        <option value="gmv">GMV (Maior)</option>
+                        <option value="spending">Despesas (Maior)</option>
+                        <option value="ctr">CTR (Maior)</option>
+                        <option value="conversions">Conversões (Maior)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- TABS -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('all')" id="tab-all">📊 Todos <span class="tab-count" id="count-all">0</span></button>
+                <button class="tab-btn" onclick="switchTab('excellent')" id="tab-excellent">⭐ Excelente <span class="tab-count" id="count-excellent">0</span></button>
+                <button class="tab-btn" onclick="switchTab('good')" id="tab-good">✅ Bom <span class="tab-count" id="count-good">0</span></button>
+                <button class="tab-btn" onclick="switchTab('attention')" id="tab-attention">⚠️ Atenção <span class="tab-count" id="count-attention">0</span></button>
+                <button class="tab-btn" onclick="switchTab('critical')" id="tab-critical">🚨 Crítico <span class="tab-count" id="count-critical">0</span></button>
+            </div>
+
+            <!-- CONTENT -->
+            <div class="tab-content active" id="content-all"><div class="ads-list" id="list-all"></div></div>
+            <div class="tab-content" id="content-excellent"><div class="ads-list" id="list-excellent"></div></div>
+            <div class="tab-content" id="content-good"><div class="ads-list" id="list-good"></div></div>
+            <div class="tab-content" id="content-attention"><div class="ads-list" id="list-attention"></div></div>
+            <div class="tab-content" id="content-critical"><div class="ads-list" id="list-critical"></div></div>
+
+        </section>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">Shopee AI Pro <span>Analyzer</span></div>
+            <a href="https://instagram.com/jhennifer.bicalho" target="_blank" class="footer-link">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                Siga para mais insights: @jhennifer.bicalho
+            </a>
+            <div class="footer-copy">© 2024 Jhennifer Bicalho. Ferramenta 100% offline e segura. Seus dados não saem do seu dispositivo.</div>
+        </div>
+    </footer>
+
+    <script>
+        let adsData = [];
+        let currentTab = 'all';
+
+        // Event Listeners
+        document.getElementById('fileInput').addEventListener('change', handleFileUpload);
+        document.getElementById('searchInput').addEventListener('input', filterAndRender);
+        document.getElementById('sortBy').addEventListener('change', filterAndRender);
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+            document.getElementById(`content-${tab}`).style.display = 'block';
+        }
+
+        function handleFileUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            document.getElementById('fileName').textContent = `✅ ${file.name} carregado com sucesso!`;
+            const reader = new FileReader();
+            reader.onload = (ev) => parseCSV(ev.target.result);
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function parseCSV(text) {
+            const lines = text.split('\n');
+            let headerIdx = -1;
+            
+            // Detecção robusta de cabeçalho
+            for (let i = 0; i < Math.min(lines.length, 15); i++) {
+                if (lines[i].toLowerCase().includes('nome do anúncio') || lines[i].toLowerCase().includes('nome do anuncio')) {
+                    headerIdx = i;
+                    break;
+                }
+            }
+
+            if (headerIdx === -1) {
+                alert('Formato inválido. Certifique-se de usar o CSV exportado diretamente da Shopee Ads.');
+                return;
+            }
+
+            const headers = parseLine(lines[headerIdx]);
+            adsData = [];
+
+            for (let i = headerIdx + 1; i < lines.length; i++) {
+                if (!lines[i].trim()) continue;
+                const vals = parseLine(lines[i]);
+                if (vals.length < headers.length * 0.7) continue; // Ignora linhas corrompidas
+
+                const ad = {};
+                headers.forEach((h, idx) => { ad[h] = vals[idx] || ''; });
+
+                // Mapeamento flexível de colunas (funciona em PT e EN)
+                ad.name = ad['Nome do Anúncio'] || ad['Nome do Anuncio'] || 'Sem Nome';
+                ad.id = ad['ID do produto'] || ad['Product ID'] || 'N/A';
+                ad.status = ad['Status'] || 'Ativo';
+                ad.impressions = parseInt(ad['Impressões'] || ad['Impressoes'] || ad['Impressions']) || 0;
+                ad.clicks = parseInt(ad['Cliques'] || ad['Clicks']) || 0;
+                ad.conversions = parseInt(ad['Conversões'] || ad['Conversoes'] || ad['Conversions']) || 0;
+                ad.gmv = parseFloat((ad['GMV'] || ad['Revenue'] || '0').replace(',', '.')) || 0;
+                ad.spending = parseFloat((ad['Despesas'] || ad['Spend'] || '0').replace(',', '.')) || 0;
+                
+                // Cálculos derivados
+                ad.ctr = ad.impressions > 0 ? (ad.clicks / ad.impressions) * 100 : 0;
+                ad.conversionRate = ad.clicks > 0 ? (ad.conversions / ad.clicks) * 100 : 0;
+                ad.roas = ad.spending > 0 ? (ad.gmv / ad.spending) : 0;
+                ad.acos = ad.gmv > 0 ? (ad.spending / ad.gmv) * 100 : 0;
+                ad.cpc = ad.clicks > 0 ? (ad.spending / ad.clicks) : 0;
+                ad.ticketMedio = ad.conversions > 0 ? (ad.gmv / ad.conversions) : 0;
+
+                ad.performance = calculatePerformance(ad);
+                ad.insights = generateInsights(ad);
+                ad.recommendations = generateRecommendations(ad);
+                
+                adsData.push(ad);
+            }
+
+            document.getElementById('uploadSection').style.display = 'none';
+            document.getElementById('dashboardSection').style.display = 'block';
+            
+            updateKPIs();
+            generateGuruReport();
+            updateCounts();
+            filterAndRender();
+        }
+
+        function parseLine(line) {
+            const res = []; let cur = ''; let inQ = false;
+            for (let char of line) {
+                if (char === '"') inQ = !inQ;
+                else if (char === ',' && !inQ) { res.push(cur.trim()); cur = ''; }
+                else cur += char;
+            }
+            res.push(cur.trim());
+            return res;
+        }
+
+        // --- MOTOR DE INTELIGÊNCIA ---
+        function calculatePerformance(ad) {
+            let score = 0;
+            if (ad.roas >= 5) score += 40; else if (ad.roas >= 3) score += 30; else if (ad.roas >= 1.5) score += 15; else if (ad.roas > 0) score += 5;
+            if (ad.ctr >= 3) score += 30; else if (ad.ctr >= 1.5) score += 20; else if (ad.ctr >= 0.8) score += 10;
+            if (ad.conversionRate >= 5) score += 30; else if (ad.conversionRate >= 2) score += 20; else if (ad.conversionRate >= 0.5) score += 10;
+            
+            if (score >= 80) return 'excellent';
+            if (score >= 50) return 'good';
+            if (score >= 25) return 'attention';
+            return 'critical';
+        }
+
+        function generateInsights(ad) {
+            if (ad.impressions > 1000 && ad.ctr < 1) return { icon: '🖼️', title: 'Problema no Criativo', text: 'Muitas impressões, mas poucos cliques. Sua foto principal ou título não estão chamando atenção no feed.' };
+            if (ad.ctr >= 1.5 && ad.conversionRate < 1 && ad.clicks > 50) return { icon: '🛒', title: 'Problema na Oferta', text: 'O anúncio atrai cliques, mas não converte. Verifique preço, avaliações negativas, falta de cupom ou descrição pobre.' };
+            if (ad.roas > 4 && ad.spending < 50 && ad.impressions < 2000) return { icon: '🚀', title: 'Sub-orçado (Oportunidade)', text: 'Performance excelente, mas com pouco alcance. O algoritmo está entregando pouco. Aumente o orçamento ou o lance gradualmente.' };
+            if (ad.roas < 1.5 && ad.spending > 30) return { icon: '🛑', title: 'Drenagem de Verba', text: 'Gasto alto sem retorno proporcional. O produto pode estar saturado ou com concorrência muito agressiva no preço.' };
+            if (ad.impressions < 500 && ad.spending < 10) return { icon: '⏳', title: 'Fase de Aprendizado', text: 'Dados insuficientes para um diagnóstico confiável. Aguarde mais 3 a 5 dias de rodagem.' };
+            return { icon: '✅', title: 'Performance Estável', text: 'O anúncio está dentro dos parâmetros esperados. Continue monitorando a tendência semanal.' };
+        }
+
+        function generateRecommendations(ad) {
+            const recs = [];
+            if (ad.roas >= 5 && ad.conversions >= 3) recs.push("<strong>Escalar:</strong> Aumente o orçamento diário em 15-20% a cada 2 dias para não reiniciar a fase de aprendizado.");
+            if (ad.roas > 0 && ad.roas < 2) recs.push("<strong>Otimizar:</strong> Reduza o lance (bid) em 10% ou adicione palavras-chave negativas para limpar tráfego ruim.");
+            if (ad.ctr < 1 && ad.impressions > 500) recs.push("<strong>Criativo:</strong> Teste uma nova imagem de capa com cores contrastantes ou texto sobreposto (ex: 'Frete Grátis').");
+            if (ad.ctr >= 2 && ad.conversionRate < 1) recs.push("<strong>Conversão:</strong> Ative cupons de loja, verifique se o frete está competitivo e responda às perguntas no produto.");
+            if (ad.roas === 0 && ad.spending > 20) recs.push("<strong>Ação Imediata:</strong> Pause este anúncio. Ele está consumindo verba sem gerar vendas.");
+            if (recs.length === 0) recs.push("<strong>Monitorar:</strong> Mantenha a configuração atual e reavalie em 48h.");
+            return recs;
+        }
+
+        // --- DASHBOARD & GURU ---
+        function updateKPIs() {
+            const totalGmv = adsData.reduce((s, a) => s + a.gmv, 0);
+            const totalSpend = adsData.reduce((s, a) => s + a.spending, 0);
+            const totalClicks = adsData.reduce((s, a) => s + a.clicks, 0);
+            const roas = totalSpend > 0 ? (totalGmv / totalSpend) : 0;
+            const cpc = totalClicks > 0 ? (totalSpend / totalClicks) : 0;
+            
+            // Cálculo de verba desperdiçada (anúncios críticos com gasto > 15)
+            const wasted = adsData.filter(a => a.performance === 'critical' && a.spending > 15).reduce((s, a) => s + a.spending, 0);
+
+            document.getElementById('kpiGmv').textContent = formatBRL(totalGmv);
+            document.getElementById('kpiSpend').textContent = formatBRL(totalSpend);
+            document.getElementById('kpiRoas').textContent = roas.toFixed(1) + 'x';
+            document.getElementById('kpiClicks').textContent = formatNum(totalClicks);
+            document.getElementById('kpiCpc').textContent = `CPC Médio: ${formatBRL(cpc)}`;
+            document.getElementById('kpiWasted').textContent = `${formatBRL(wasted)} potencialmente desperdiçados`;
+            document.getElementById('kpiWasted').style.color = wasted > 0 ? 'var(--danger)' : 'var(--success)';
+        }
+
+        function generateGuruReport() {
+            const total = adsData.length;
+            const critical = adsData.filter(a => a.performance === 'critical');
+            const excellent = adsData.filter(a => a.performance === 'excellent');
+            const wasted = critical.filter(a => a.spending > 15).reduce((s, a) => s + a.spending, 0);
+            const lowCtr = adsData.filter(a => a.ctr < 1 && a.impressions > 500).length;
+
+            // Detecção simples de canibalização (mesmo ID de produto com múltiplos anúncios)
+            const productCounts = {};
+            adsData.forEach(a => { if(a.id !== 'N/A') productCounts[a.id] = (productCounts[a.id] || 0) + 1; });
+            const cannibalized = Object.values(productCounts).filter(c => c > 1).length;
+
+            let html = '';
+            
+            html += `<div class="guru-insight">
+                <h4>🛑 Estancar Sangramento</h4>
+                <p>Você tem <strong>${critical.length} anúncio(s) crítico(s)</strong>. Pausar os que já gastaram mais de R$15 sem retorno economizará cerca de <strong>${formatBRL(wasted)}</strong> imediatamente, melhorando o ROAS geral da conta.</p>
+            </div>`;
+
+            if (excellent.length > 0) {
+                html += `<div class="guru-insight">
+                    <h4>🚀 Oportunidade de Escala</h4>
+                    <p>Você possui <strong>${excellent.length} anúncio(s) excelente(s)</strong> (ROAS alto e conversão estável). Considere aumentar o orçamento diário destes em 15-20% para capturar mais volume de vendas.</p>
+                </div>`;
+            }
+
+            if (lowCtr > 0) {
+                html += `<div class="guru-insight">
+                    <h4>🖼️ Otimização de Criativos</h4>
+                    <p><strong>${lowCtr} anúncio(s)</strong> têm muitas impressões mas CTR abaixo de 1%. O algoritmo está mostrando, mas o cliente não clica. Priorize a troca da imagem principal ou título.</p>
+                </div>`;
+            }
+
+            if (cannibalized > 0) {
+                html += `<div class="guru-insight">
+                    <h4>⚠️ Alerta de Canibalização</h4>
+                    <p>Foram detectados <strong>${cannibalized} produto(s)</strong> com mais de um anúncio ativo. Isso faz seus próprios anúncios competirem entre si, encarecendo o clique. Unifique em uma única campanha bem otimizada.</p>
+                </div>`;
+            }
+
+            if (critical.length === 0 && excellent.length === 0 && lowCtr === 0 && cannibalized === 0) {
+                html += `<div class="guru-insight"><h4>✅ Conta Saudável</h4><p>Sua estrutura de anúncios está bem equilibrada. Continue monitorando as tendências semanais e testando novos criativos gradualmente.</p></div>`;
+            }
+
+            document.getElementById('guruContent').innerHTML = html;
+        }
+
+        function updateCounts() {
+            const counts = {
+                all: adsData.length,
+                excellent: adsData.filter(a => a.performance === 'excellent').length,
+                good: adsData.filter(a => a.performance === 'good').length,
+                attention: adsData.filter(a => a.performance === 'attention').length,
+                critical: adsData.filter(a => a.performance === 'critical').length
+            };
+            for (let key in counts) document.getElementById(`count-${key}`).textContent = counts[key];
+        }
+
+        function filterAndRender() {
+            let filtered = [...adsData];
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            if (search) filtered = filtered.filter(a => a.name.toLowerCase().includes(search) || a.id.toString().includes(search));
+
+            const sort = document.getElementById('sortBy').value;
+            filtered.sort((a, b) => b[sort] - a[sort]);
+
+            renderList(filtered, 'all');
+            renderList(filtered.filter(a => a.performance === 'excellent'), 'excellent');
+            renderList(filtered.filter(a => a.performance === 'good'), 'good');
+            renderList(filtered.filter(a => a.performance === 'attention'), 'attention');
+            renderList(filtered.filter(a => a.performance === 'critical'), 'critical');
+        }
+
+        function renderList(list, tab) {
+            const container = document.getElementById(`list-${tab}`);
+            if (list.length === 0) {
+                container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text-muted);">Nenhum anúncio encontrado nesta categoria.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(ad => `
+                <div class="ad-card ${ad.performance}">
+                    <div class="ad-header">
+                        <div>
+                            <div class="ad-title">${escapeHtml(ad.name)}</div>
+                            <div class="ad-meta">
+                                <span class="badge badge-status">${ad.status}</span>
+                                <span class="badge badge-id">ID: ${ad.id}</span>
+                            </div>
+                        </div>
+                        <span class="perf-badge ${ad.performance}">
+                            ${ad.performance === 'excellent' ? '⭐ Excelente' : ad.performance === 'good' ? '✅ Bom' : ad.performance === 'attention' ? '⚠️ Atenção' : '🚨 Crítico'}
+                        </span>
+                    </div>
+                    
+                    <div class="ad-body">
+                        <div>
+                            <div class="metrics-grid">
+                                <div class="metric-box">
+                                    <div class="metric-label">Impressões</div>
+                                    <div class="metric-val">${formatNumShort(ad.impressions)}</div>
+                                </div>
+                                <div class="metric-box">
+                                    <div class="metric-label">Cliques</div>
+                                    <div class="metric-val">${formatNumShort(ad.clicks)}</div>
+                                </div>
+                                <div class="metric-box">
+                                    <div class="metric-label">CTR</div>
+                                    <div class="metric-val ${ad.ctr >= 1.5 ? 'pos' : 'neg'}">${ad.ctr.toFixed(1)}%</div>
+                                </div>
+                                <div class="metric-box">
+                                    <div class="metric-label">Conversões</div>
+                                    <div class="metric-val ${ad.conversions > 0 ? 'pos' : ''}">${ad.conversions}</div>
+                                </div>
+                                <div class="metric-box">
+                                    <div class="metric-label">Taxa Conv.</div>
+                                    <div class="metric-val ${ad.conversionRate >= 2 ? 'pos' : 'neg'}">${ad.conversionRate.toFixed(1)}%</div>
+                                </div>
+                                <div class="metric-box">
+                                    <div class="metric-label">CPC Médio</div>
+                                    <div class="metric-val">${formatBRL(ad.cpc)}</div>
+                                </div>
+                                <div class="metric-box">
+                                    <div class="metric-label">GMV</div>
+                                    <div class="metric-val pos">${formatBRL(ad.gmv)}</div>
+                                </div>
+                                <div class="metric-box">
+                                    <div class="metric-label">Despesas</div>
+                                    <div class="metric-val neg">${formatBRL(ad.spending)}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="funnel-insight">
+                                <div class="funnel-icon">${ad.insights.icon}</div>
+                                <div class="funnel-text">
+                                    <h4>Diagnóstico de Funil: ${ad.insights.title}</h4>
+                                    <p>${ad.insights.text}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="rec-box">
+                            <div class="rec-title">💡 Plano de Ação Recomendado</div>
+                            <ul class="rec-list">
+                                ${ad.recommendations.map(r => `<li class="rec-item">${r}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Utils
+        function formatBRL(v) { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v); }
+        function formatNum(v) { return new Intl.NumberFormat('pt-BR').format(v); }
+        function formatNumShort(v) {
+            if (v >= 1000000) return (v / 1000000).toFixed(1) + 'M';
+            if (v >= 1000) return (v / 1000).toFixed(1) + 'k';
+            return v.toString();
+        }
+        function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+    </script>
+</body>
+</html>
